@@ -42,7 +42,7 @@ To see what the result looks like first, watch the finished example: `examples/s
 Your browser opens **Traversaal Video Studio** (http://127.0.0.1:8765). The setup check on the left should show only green ticks.
 
 1. Type what the video should explain, for example "How do electric vehicle batteries work?"
-2. Choose **2-minute demo** (about 40 minutes to make) or **7-minute film** (about 1–1.5 hours).
+2. Choose **2-minute demo** (about 45 minutes to make) or **7-minute film** (about 1.5–2 hours; films are rendered at 60 frames per second).
 3. Click **Generate video** and watch the nine steps light up: brief, research, fact-check, script, voiceover, storyboard, final check, scenes, render.
 4. When it finishes, the video plays in the page. **Download MP4** saves it; **Sources and checked facts** shows where every fact came from.
 

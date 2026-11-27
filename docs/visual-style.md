@@ -4,7 +4,7 @@ The film is told through moving, full-frame pictures, not cards of text. Each fi
 
 ## Canvas
 
-- 1920×1080, 30 fps. The picture fills the whole frame in every shot.
+- 1920×1080, 60 fps (30 fps for quick drafts). The picture fills the whole frame in every shot.
 - **Subtitles:** small (30px), centred near the bottom on a soft dark pill; the shell shows them automatically. Keep the bottom 170px free of important picture detail.
 - **Source credits:** small (22px), top right, only on shots that show a number (`credit(...)`). Every source also goes in the film's sources list.
 - `hyperframes check` must pass with 0 errors before a scene renders.

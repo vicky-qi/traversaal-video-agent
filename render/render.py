@@ -9,7 +9,8 @@ it, joins all scenes, then mixes in a music bed and sound effects (render/sound.
 
   --scene N     build/check/render only scene N, then join again if every scene is rendered
   --check-only  build and check only (with --scene: one scene); no rendering. Scene builders use this.
-  --draft       faster, lower-quality render for previews
+  --draft       faster, lower-quality render for previews (30 fps)
+  --fps N       frame rate of the film (default 60)
   --no-check    skip `hyperframes check` (not recommended)
   --no-music    voice and sound effects only, no music bed
   --min-seconds N  the finished film must be at least N seconds (420 for a 7-minute film); a shorter
@@ -143,6 +144,7 @@ def main():
     ap.add_argument("--check-only", action="store_true")
     ap.add_argument("--no-music", action="store_true")
     ap.add_argument("--min-seconds", type=float, default=0)
+    ap.add_argument("--fps", type=int, default=None, help="frame rate (default 60; 30 with --draft)")
     args = ap.parse_args()
 
     run = Path(args.run_dir).resolve()
@@ -160,6 +162,8 @@ def main():
     build = run / "build"
     board = json.loads((run / "05_storyboard.json").read_text())
     quality = "draft" if args.draft else "standard"
+    # 60 fps: motion is what makes generated video look cheap or smooth (about twice the render time of 30).
+    fps = args.fps or (30 if args.draft else 60)
 
     jobs = []  # (order, name, builder)
     for bs in board["scenes"]:
@@ -183,7 +187,7 @@ def main():
             continue
         # One scene at a time: HyperFrames already spreads each render over several Chrome workers,
         # and renders running side by side corrupt each other's output.
-        subprocess.run(HF + ["render", str(build / name), "-o", str(clip), "--quality", quality, "--quiet"], check=True)
+        subprocess.run(HF + ["render", str(build / name), "-o", str(clip), "--quality", quality, "--fps", str(fps), "--quiet"], check=True)
         print(f"  rendered {clip.name}: {duration(clip):.2f}s")
 
     if args.check_only:

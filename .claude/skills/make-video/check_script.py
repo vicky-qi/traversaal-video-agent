@@ -23,10 +23,8 @@ def words(text):
 def targets(minutes):
     """Allowed scene count and total words for a film of `minutes` minutes."""
     seconds = minutes * 60
-    if minutes >= 6:
-        scenes = (10, 15)
-    else:
-        scenes = (max(2, int(seconds // 45)), max(3, -(-int(seconds) // 30)))
+    # One idea per scene, 20-35 seconds each: 12-21 scenes for 7 minutes, 3-6 for 2 minutes.
+    scenes = (max(2, int(seconds // 35)), -(-int(seconds) // 20))
     words = seconds * WORDS_PER_SEC
     return scenes, (round(words * 0.9), round(words * 1.1))
 
@@ -68,8 +66,8 @@ def check(path, example=False, minutes=7):
                 problems.append(f"Scene {n}: narration contains {bad!r}, which the voice would misread")
 
         duration = scene.get("duration_sec")
-        if not isinstance(duration, int) or not 30 <= duration <= 45:
-            problems.append(f"Scene {n}: duration_sec must be a whole number from 30 to 45")
+        if not isinstance(duration, int) or not 20 <= duration <= 35:
+            problems.append(f"Scene {n}: duration_sec must be a whole number from 20 to 35 (one idea per scene)")
         else:
             target = duration * WORDS_PER_SEC
             if abs(words(narration) / target - 1) > TOLERANCE:

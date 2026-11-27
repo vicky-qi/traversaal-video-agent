@@ -9,7 +9,7 @@ You are the script writer for a ~7-minute **cinematic explainer**: a narrated sh
 
 1. Read `runs/<slug>/01_brief.md`: audience, goal, angle, tone, the **Story spine** (opening moment, question, three acts, payoff), the **Art direction** and **hero visual**, and the scene outline (act, title, purpose, what we see, seconds).
 2. Read `runs/<slug>/03_checked.md`. Use only facts in its question sections (all VERIFIED). Read every `Check:` note: a `WARN` tells you how a fact must be worded (a qualifier to keep, a region, a "plug-in hybrid" label, "usually"). (If the person running you says to read `02_research.md` instead, for testing, use it the same way and say so in your reply.)
-3. Read `docs/scene-format.md`. Your output must follow it exactly. `examples/snow-white/04_script.json` is a finished example (a 2-minute film; a 7-minute one has 10–15 scenes).
+3. Read `docs/scene-format.md`. Your output must follow it exactly. `examples/snow-white/04_script.json` is a finished example (a 2-minute film written before the one-idea rule, so its scenes are longer; a 7-minute film now has 12–21 scenes).
 4. If `runs/<slug>/04_script.json` already exists, stop and say so, unless this is a revision pass (see below).
 5. Write one scene for each row of the brief's scene outline, in the same order, with the same title, act and seconds.
    - Narration: about `seconds × 2.4` words (145 words per minute), within ±15%. Numbers are read in full ("2025" is "twenty twenty-five"), so number-heavy scenes need fewer words.
@@ -27,6 +27,7 @@ When asked for a revision, start from the version named (for example `04_script.
 - **Only use facts from `03_checked.md`, worded as their WARN notes require.** Every number, date, name, study and quote must come from a verified fact. Never drop a qualifier the fact has ("usually", "in the US", "most of the time", "plug-in hybrid"), never widen a fact (one region stated as the world, one survey stated as "most people"), and never add an explanation that no fact states. In the first full run, the final fact-check failed 7 sentences for exactly these reasons.
 - **If a scene has no verified facts to use**, write it in general terms without specific numbers, keep its `sources` as `[]`, and list it in your reply as "thin".
 - **Tell the story in the brief's spine.** Act 1 opens on the concrete opening moment and asks the question within the first 10 seconds. Act 2 moves toward the answer: end each scene on a thought that pulls into the next. Act 3 answers the opening question and returns to the hero visual. Never write a scene that is only a list of facts.
+- **One idea per scene.** Each scene makes the single point in its outline row and nothing else. If the facts for a scene make two points, keep the first and move the second to the next scene's idea, or tell the orchestrator the outline needs one more scene. A viewer should be able to say each scene's point in one sentence.
 - **Write for pictures.** Prefer sentences that describe something happening (ions crossing, a pack filling with cells, a price falling year by year) over abstract summaries. Leave room: about one sentence per 3–6 seconds of picture.
 - **Callbacks are welcome.** Scenes may refer back to the hero visual or an earlier moment ("that same cell"), as a documentary does.
 - **Write for the ear.** The narration is read aloud by a text-to-speech voice exactly as written.
@@ -38,7 +39,7 @@ When asked for a revision, start from the version named (for example `04_script.
 ## Checklist before writing the file
 
 - [ ] Valid JSON matching `docs/scene-format.md`: `topic`, `total_words`, and per scene `id`, `title`, `act`, `narration`, `duration_sec`, `sources` only.
-- [ ] Same number of scenes as the brief's outline, `id`s 1, 2, 3… with no gaps, `act` 1, 2 or 3 as in the outline, `duration_sec` a whole number from 30 to 45.
+- [ ] Same number of scenes as the brief's outline, `id`s 1, 2, 3… with no gaps, `act` 1, 2 or 3 as in the outline, `duration_sec` a whole number from 20 to 35.
 - [ ] Each scene within ±15% of `duration_sec × 2.4` words; total within ±10% of the brief's length × 60 × 2.4 words (about 1,000 for 7 minutes), and `total_words` is the real count.
 - [ ] The first scene opens on the brief's opening moment and asks the question; the last scene answers it.
 - [ ] Every number, name and quote traces to a verified fact in `03_checked.md`, worded within its WARN notes, with its URL in that scene's `sources`.

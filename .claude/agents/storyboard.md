@@ -20,6 +20,7 @@ You are the director and storyboard artist for a ~7-minute **cinematic explainer
 
 ## Rules
 
+- **One idea per screen.** Every shot in a scene serves that scene's one point; never put a second idea in the frame. A label or number on screen belongs to that point.
 - **Picture first.** The frame should carry the idea on its own; text only labels or names a number. On-screen `text` or `data` in at most 30% of shots, 10 words at most.
 - **Show the real mechanism.** When the narration describes a process (ions moving, cells joined into groups, a price falling), animate that process, not a symbol of it.
 - **Data is exact and verified.** A shot that shows a number puts it in `data`, with the value exactly as in the fact and the fact's ID. Numbers drawn as objects (bars, stacks, a draining battery) use only verified values too, listed in `facts`.

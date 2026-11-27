@@ -4,7 +4,7 @@ The script holds only the narration and its story position; the pictures are pla
 
 The script agent writes one JSON file per run, `runs/<topic-slug>/04_script.json`. The voiceover, storyboard and fact-check stages read it.
 
-Example: `examples/snow-white/04_script.json` (a 2-minute film with 4 scenes; a 7-minute film has 10–15).
+Example: `examples/snow-white/04_script.json` (a 2-minute film with 4 longer scenes, made before the one-idea rule; a 7-minute film now has 12–21).
 
 ## File
 
@@ -20,7 +20,7 @@ Example: `examples/snow-white/04_script.json` (a 2-minute film with 4 scenes; a 
 |---|---|---|
 | `topic` | string | The video title, from the brief's `# Video Brief:` heading |
 | `total_words` | integer | Sum of narration words across all scenes; 950–1,100 |
-| `scenes` | array of scene objects | 10–15 scenes, in the order they play |
+| `scenes` | array of scene objects | 12–21 scenes for 7 minutes, one idea each, in the order they play |
 
 ## Scene
 
@@ -40,7 +40,7 @@ Example: `examples/snow-white/04_script.json` (a 2-minute film with 4 scenes; a 
 | `id` | integer | yes | Scene order: 1, 2, 3… with no gaps |
 | `title` | string | yes | Short scene name, same as the brief's scene outline |
 | `narration` | string | yes | Exactly what the voiceover says. Plain spoken text: no Markdown, URLs, brackets or symbols such as `%` and `$` |
-| `duration_sec` | integer | yes | Target length in seconds, 30–45, from the brief. A target only; see Timing |
+| `duration_sec` | integer | yes | Target length in seconds, 20–35, from the brief. A target only; see Timing |
 | `act` | integer | yes | 1, 2 or 3, from the brief's scene outline (set-up, journey, payoff) |
 | `sources` | array of strings | yes | Full URLs of the facts the scene uses, copied from `03_checked.md`. `[]` only if the scene states no facts |
 
@@ -57,7 +57,8 @@ No other fields. Every later stage copies these fields as they are.
 `python3 .claude/skills/make-video/check_script.py runs/<topic-slug>/04_script.json --minutes <N>` checks everything below except the last item. The scene and word counts are for a 7-minute film; `--minutes` scales them (a 2-minute film: 2–4 scenes, about 260–320 words).
 
 - Valid JSON with exactly the fields above.
-- 10–15 scenes; `id`s run 1, 2, 3… with no gaps; `duration_sec` 30–45.
+- 12–21 scenes (7 minutes); `id`s run 1, 2, 3… with no gaps; `duration_sec` 20–35.
+- One idea per scene: each `title` is that idea in one plain sentence (checked by the final fact-check, not by the script).
 - `total_words` equals the real word count, between 950 and 1,100.
 - Each scene's narration is within ±15% of `duration_sec × 2.4` words.
 - No URLs, Markdown, brackets, `%` or `$` in narration.

@@ -25,7 +25,8 @@ The `/make-video` skill runs all stages in order, loops back to the script agent
 ## Key numbers (7-minute film)
 
 - About 1,000 words of narration (140–150 words per minute).
-- 10–15 scenes of 30–45 seconds each (about 75–110 words per scene).
+- **One idea per scene**: 12–21 scenes of 20–35 seconds each (about 50–85 words per scene).
+- 60 fps video (30 fps for quick drafts).
 - About 60–100 shots per film, 4–8 per scene, each 2.5–9 seconds (`check_storyboard.py` checks this).
 - The script format is defined in `docs/scene-format.md` and the shot list in `docs/storyboard-format.md`. Follow them exactly.
 

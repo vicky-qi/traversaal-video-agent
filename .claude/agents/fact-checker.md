@@ -78,6 +78,8 @@ Use this mode only when asked for the final check (after the storyboard).
    - each sentence of `narration` against the verified facts and their WARN notes (a sentence that drops a WARN's qualifier fails);
    - every storyboard shot: its `text`, its `data` (the value must equal the fact exactly, and the fact must be VERIFIED), and its `frame`: a picture fails if it implies something the facts do not support (a brand, product or person not in the facts; a chart or object showing numbers that are not verified; an image that suggests a different claim, such as fire for a fact about lower fire risk);
 
+   - that the scene makes **one idea**: a scene whose narration or shots make two separate points fails as `TWO IDEAS` (the scriptwriter splits it into two scenes; the storyboard follows).
+
    Use the same verdicts, plus `UNCITED`: the scene states a fact but its `sources` list is empty or does not include the fact's URL. Sentences and shots with no factual content pass.
 3. Write `runs/<topic-slug>/06_final_check.md`: one row per scene with its verdict, the sentence or shot at fault, and the reason. End with `PASS` only if every scene passes.
 4. Reply with PASS or FAIL and the counts.

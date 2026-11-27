@@ -32,7 +32,7 @@ Run every command from the repo root. Video tools run through `render/env.sh` (s
 
 ## 1. Intake
 
-Use the **intake** subagent with the prompt. Read the slug from its reply. Check that `runs/<slug>/01_brief.md` exists, has 5–7 key questions and a scene outline of 10–15 rows adding up to 400–450 seconds. If not, ask the intake agent once to fix it. Log `intake`.
+Use the **intake** subagent with the prompt. Read the slug from its reply. Check that `runs/<slug>/01_brief.md` exists, has 5–7 key questions and a scene outline of 12–21 rows (one idea each, 20–35 seconds) adding up to the target ±5% (400–450 seconds for 7 minutes). If not, ask the intake agent once to fix it. Log `intake`.
 
 ## 2. Research (parallel, one researcher per question)
 
