@@ -1,24 +1,34 @@
 """Voiceover stage: turn runs/<slug>/04_script.json into one audio file per scene.
 
 Usage (from the repo root):
-    render/env.sh python render/voiceover.py runs/<slug> [--voice af_heart] [--speed 0.85] [--min-seconds 420]
+    render/env.sh python render/voiceover.py runs/<slug> [--engine auto|kokoro|google] [--voice af_heart] [--speed 0.85] [--min-seconds 420]
 
-For each scene it speaks the narration one sentence at a time with HyperFrames' local
-text-to-speech (Kokoro, free, runs on the Mac), measures each sentence, and joins them
+For each scene it speaks the narration one sentence at a time, measures each sentence, and joins them
 with short pauses into runs/<slug>/audio/scene_NN.wav. Sentence start and end times go
 to runs/<slug>/audio/timing.json so captions match the voice exactly. Sentences whose
 text has not changed are not spoken again.
+
+Voices:
+  - kokoro (default): HyperFrames' local text-to-speech, free, runs on the Mac.
+  - google: Google Cloud Text-to-Speech, Chirp 3 HD voices (for example en-US-Chirp3-HD-Charon),
+    or a cloned voice when GOOGLE_VOICE_CLONING_KEY is set (Instant Custom Voice, allow-listed
+    Google Cloud projects only). Turned on by VOICE_ENGINE=google in the repo's .env (see
+    .env.example); it signs in with `gcloud auth application-default login`. If Google cannot be
+    reached, the whole film falls back to Kokoro, so one film never mixes two voices.
 
 The measured audio length is the scene length. Exit code 2 means the total is more than
 15% away from the script's target (the sum of duration_sec), or below --min-seconds (the film's
 hard minimum, 420 for a 7-minute film), so the script needs trimming or padding.
 """
 import argparse
+import base64
 import hashlib
 import json
+import os
 import re
 import subprocess
 import sys
+import urllib.request
 from pathlib import Path
 
 HF = ["npx", "--yes", "hyperframes@0.8.140"]
@@ -27,6 +37,62 @@ PAUSE_S = 0.3     # silence between sentences
 TAIL_S = 0.6      # silence after the voice ends
 RATE = 48000
 TOLERANCE = 0.15
+REPO = Path(__file__).resolve().parent.parent
+GOOGLE_API = os.environ.get("GOOGLE_TTS_ENDPOINT", "https://texttospeech.googleapis.com")
+
+
+def load_env():
+    """Settings from the repo's .env (KEY=value lines); real environment variables win."""
+    env = {}
+    path = REPO / ".env"
+    if path.exists():
+        for line in path.read_text().splitlines():
+            if "=" in line and not line.lstrip().startswith("#"):
+                k, v = line.split("=", 1)
+                env[k.strip()] = v.strip().strip('"').strip("'")
+    env.update({k: v for k, v in os.environ.items() if k.startswith(("GOOGLE_", "VOICE_"))})
+    return env
+
+
+class GoogleVoice:
+    """Google Cloud Text-to-Speech: a Chirp 3 HD voice, or a cloned voice from a voice cloning key."""
+
+    def __init__(self, env):
+        self.project = env.get("GOOGLE_CLOUD_PROJECT", "")
+        self.voice = env.get("GOOGLE_TTS_VOICE", "en-US-Chirp3-HD-Charon")
+        self.clone_key = env.get("GOOGLE_VOICE_CLONING_KEY", "")
+        self.language = env.get("GOOGLE_TTS_LANGUAGE", "en-US")
+        self.rate = float(env.get("GOOGLE_TTS_SPEAKING_RATE", "1.0"))
+        self.token = env.get("GOOGLE_ACCESS_TOKEN") or self._token()
+        self.name = "google-clone" if self.clone_key else f"google:{self.voice}"
+
+    @staticmethod
+    def _token():
+        out = subprocess.run(["gcloud", "auth", "application-default", "print-access-token"],
+                             capture_output=True, text=True, timeout=60)
+        if out.returncode != 0 or not out.stdout.strip():
+            raise RuntimeError("no Google sign-in (run: gcloud auth application-default login)")
+        return out.stdout.strip()
+
+    def speak(self, text, out_path):
+        audio = {"audioEncoding": "LINEAR16", "sampleRateHertz": 24000, "speakingRate": self.rate}
+        if self.clone_key:  # Instant Custom Voice (v1beta1, allow-listed projects)
+            url = f"{GOOGLE_API}/v1beta1/text:synthesize"
+            body = {"input": {"text": text}, "audioConfig": audio,
+                    "voice": {"language_code": self.language, "voice_clone": {"voice_cloning_key": self.clone_key}}}
+        else:
+            url = f"{GOOGLE_API}/v1/text:synthesize"
+            body = {"input": {"text": text}, "audioConfig": audio, "voice": {"languageCode": self.language, "name": self.voice}}
+        headers = {"Authorization": f"Bearer {self.token}", "Content-Type": "application/json; charset=utf-8"}
+        if self.project:
+            headers["x-goog-user-project"] = self.project
+        req = urllib.request.Request(url, data=json.dumps(body).encode(), headers=headers, method="POST")
+        try:
+            with urllib.request.urlopen(req, timeout=120) as r:
+                data = json.loads(r.read())
+        except urllib.error.HTTPError as e:
+            raise RuntimeError(f"Google Text-to-Speech said {e.code}: {e.read().decode(errors='replace')[:300]}")
+        out_path.write_bytes(base64.b64decode(data["audioContent"]))  # LINEAR16 comes back as a WAV file
 
 
 def duration(path):
@@ -48,7 +114,9 @@ def sentences(text):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("run_dir")
-    ap.add_argument("--voice", default="af_heart")
+    ap.add_argument("--engine", choices=["auto", "kokoro", "google"], default="auto",
+                    help="auto: google when VOICE_ENGINE=google in .env, else kokoro")
+    ap.add_argument("--voice", default="af_heart", help="Kokoro voice")
     ap.add_argument("--speed", type=float, default=0.85)
     ap.add_argument("--min-seconds", type=float, default=0, help="hard minimum for the whole film")
     args = ap.parse_args()
@@ -62,18 +130,36 @@ def main():
     lead, pause, tail = parts_dir / "lead.wav", parts_dir / "pause.wav", parts_dir / "tail.wav"
     silence(lead, LEAD_IN_S); silence(pause, PAUSE_S); silence(tail, TAIL_S)
 
-    timing = {"voice": args.voice, "speed": args.speed, "scenes": {}}
+    env = load_env()
+    engine = args.engine if args.engine != "auto" else ("google" if env.get("VOICE_ENGINE", "").lower() == "google" else "kokoro")
+    google = None
+    if engine == "google":
+        try:
+            google = GoogleVoice(env)
+            probe = parts_dir / "google-probe.wav"
+            google.speak("Testing.", probe)
+            duration(probe); probe.unlink()
+            print(f"voice: Google Cloud Text-to-Speech ({google.name})")
+        except Exception as e:  # one film never mixes two voices
+            print(f"WARNING: Google voice unavailable ({e}); using the local Kokoro voice for the whole film.")
+            google = None
+    voice_id = google.name if google else f"{args.voice}|{args.speed}"  # Kokoro keys match earlier runs, so their sentences are reused
+
+    timing = {"voice": google.name if google else args.voice, "speed": google.rate if google else args.speed, "scenes": {}}
     target_total = 0.0
     for scene in script["scenes"]:
         name = f"scene_{int(scene['id']):02d}"
         target_total += float(scene.get("duration_sec", 0))
         files, lines, t = [lead], [], LEAD_IN_S
         for i, text in enumerate(sentences(scene["narration"])):
-            key = hashlib.sha1(f"{args.voice}|{args.speed}|{text}".encode()).hexdigest()[:10]
+            key = hashlib.sha1(f"{voice_id}|{text}".encode()).hexdigest()[:10]
             raw, wav = parts_dir / f"{name}-{i:02d}-{key}.raw.wav", parts_dir / f"{name}-{i:02d}-{key}.wav"
             if not wav.exists():
-                subprocess.run(HF + ["tts", text, "-o", str(raw), "-v", args.voice, "-s", str(args.speed)],
-                               check=True, capture_output=True)
+                if google:
+                    google.speak(text, raw)
+                else:
+                    subprocess.run(HF + ["tts", text, "-o", str(raw), "-v", args.voice, "-s", str(args.speed)],
+                                   check=True, capture_output=True)
                 subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(raw), "-ar", str(RATE), "-ac", "1", str(wav)], check=True)
                 raw.unlink()
             d = duration(wav)

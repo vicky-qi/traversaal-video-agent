@@ -33,6 +33,10 @@ To see what the result looks like first, watch the finished example: `examples/s
    It creates the video environment (FFmpeg, Node, Python), downloads HyperFrames and the local voice, and checks Claude Code.
 3. Sign in to Claude Code once **in this folder**: run `claude` (or the full command `./setup.sh` printed at the end, if `claude` is not found), type `/login`, sign in, and answer **Yes** when it asks whether you trust this folder. Then type `/exit`.
 
+### Optional: a more natural Google voice
+
+The free local voice works out of the box. For Google's more natural Chirp 3 HD voices: create a Google Cloud project with billing and the Text-to-Speech API turned on, install the [gcloud command line](https://cloud.google.com/sdk/docs/install), run `gcloud auth application-default login` once, then copy `.env.example` to `.env` and set `VOICE_ENGINE=google` and `GOOGLE_CLOUD_PROJECT`. The first million characters a month are free (about 150 seven-minute films). If anything is missing, videos still use the local voice.
+
 ## Make a video
 
 ```bash

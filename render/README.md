@@ -49,6 +49,10 @@ For each scene it places the scene's fragment into `templates/film/shell.html` w
 - `--no-music`: voice and sound effects only, no music bed.
 - It stops at the first scene that fails `hyperframes check` and prints why.
 
+## Narration voice
+
+The default voice is Kokoro: free and local. For a more natural voice, set `VOICE_ENGINE=google` in `.env` (copy `.env.example`) to use Google Cloud Text-to-Speech's Chirp 3 HD voices, or a cloned voice with `GOOGLE_VOICE_CLONING_KEY` (Google's Instant Custom Voice, allow-listed projects only). It needs a Google Cloud project with billing and the Text-to-Speech API enabled, and a one-time `gcloud auth application-default login`. Pricing at the time of writing: Chirp 3 HD free for the first million characters a month, then about 30 dollars per million; cloned voices about 60 dollars per million (a 7-minute film is about 6,500 characters). If Google cannot be reached, `voiceover.py` uses Kokoro for the whole film and says so. Changing the voice re-voices every sentence.
+
 ## Where things go
 
 | Path | What |
