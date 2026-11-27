@@ -26,7 +26,7 @@ Replace `<slug>` with the run folder name. The `/make-video` workflow runs these
 render/env.sh python render/voiceover.py runs/<slug>
 ```
 
-Writes `audio/scene_NN.wav`, `audio/timing.json` (when each sentence starts and ends) and `audio/subtitles.srt`. Each sentence is voiced separately, so subtitles and shots match the voice exactly; unchanged sentences are reused on the next run. Options: `--voice af_heart` (default), `--speed 0.85` (default). Exit code 2 means the total is more than 15% away from the script's target.
+Writes `audio/scene_NN.wav`, `audio/timing.json` (when each sentence starts and ends) and `audio/subtitles.srt`. Each sentence is voiced separately, so subtitles and shots match the voice exactly; unchanged sentences are reused on the next run. Options: `--voice af_nova` (default, chosen by the team), `--speed 0.95` (default). Exit code 2 means the total is more than 15% away from the script's target.
 
 **2. Storyboard** (the `storyboard` agent) writes `05_storyboard.json`; check it with `python3 .claude/skills/make-video/check_storyboard.py runs/<slug>`.
 

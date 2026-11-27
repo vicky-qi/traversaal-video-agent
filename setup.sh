@@ -24,7 +24,7 @@ render/env.sh ffmpeg -version | head -1
 
 say "2/3  HyperFrames and the voice (first time downloads them)"
 TMP="$(mktemp -d)"
-render/env.sh npx --yes hyperframes@0.8.140 tts "Setup complete." -o "$TMP/test.wav" -v af_heart >/dev/null
+render/env.sh npx --yes hyperframes@0.8.140 tts "Setup complete." -o "$TMP/test.wav" -v af_nova >/dev/null
 render/env.sh ffprobe -v error -show_entries format=duration -of csv=p=0 "$TMP/test.wav" | sed 's/^/Voice test OK, seconds: /'
 rm -rf "$TMP"
 

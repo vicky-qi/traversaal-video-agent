@@ -1,7 +1,7 @@
 """Voiceover stage: turn runs/<slug>/04_script.json into one audio file per scene.
 
 Usage (from the repo root):
-    render/env.sh python render/voiceover.py runs/<slug> [--engine auto|kokoro|google] [--voice af_heart] [--speed 0.85] [--min-seconds 420]
+    render/env.sh python render/voiceover.py runs/<slug> [--engine auto|kokoro|google] [--voice af_nova] [--speed 0.95] [--min-seconds 420]
 
 For each scene it speaks the narration one sentence at a time, measures each sentence, and joins them
 with short pauses into runs/<slug>/audio/scene_NN.wav. Sentence start and end times go
@@ -116,8 +116,8 @@ def main():
     ap.add_argument("run_dir")
     ap.add_argument("--engine", choices=["auto", "kokoro", "google"], default="auto",
                     help="auto: google when VOICE_ENGINE=google in .env, else kokoro")
-    ap.add_argument("--voice", default="af_heart", help="Kokoro voice")
-    ap.add_argument("--speed", type=float, default=0.85)
+    ap.add_argument("--voice", default="af_nova", help="Kokoro voice (Nova, chosen by the team on Nov 27)")
+    ap.add_argument("--speed", type=float, default=0.95)
     ap.add_argument("--min-seconds", type=float, default=0, help="hard minimum for the whole film")
     args = ap.parse_args()
 
