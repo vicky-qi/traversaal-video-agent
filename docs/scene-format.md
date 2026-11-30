@@ -48,7 +48,7 @@ No other fields. Every later stage copies these fields as they are.
 
 ## Timing
 
-- `duration_sec` is the script agent's **target**: it sets the narration length at about `duration_sec × 2.4` words (145 words per minute).
+- `duration_sec` is the script agent's **target**: it sets the narration length at about `duration_sec × 2.4` words (145 words per minute), or `duration_sec × 3.6` characters for a Chinese film (`total_words` then counts characters).
 - **The voiceover's real length always overrides `duration_sec`.** The renderer uses only each scene's measured audio length. Nobody edits the script to make the numbers match.
 - Audio file names: the voiceover for scene `id` 1 is `runs/<topic-slug>/audio/scene_01.<ext>`, id 12 is `scene_12.<ext>` (two digits; `.wav`, `.mp3` or `.m4a`). Scene folders use the same names: `scenes/scene_01/`.
 

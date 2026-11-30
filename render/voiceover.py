@@ -1,7 +1,7 @@
 """Voiceover stage: turn runs/<slug>/04_script.json into one audio file per scene.
 
 Usage (from the repo root):
-    render/env.sh python render/voiceover.py runs/<slug> [--engine auto|kokoro|google] [--language en|es|fr] [--voice af_nova] [--speed 0.95] [--min-seconds 420]
+    render/env.sh python render/voiceover.py runs/<slug> [--engine auto|kokoro|google] [--language en|es|fr|zh] [--voice af_nova] [--speed 0.95] [--min-seconds 420]
 
 For each scene it speaks the narration one sentence at a time, measures each sentence, and joins them
 with short pauses into runs/<slug>/audio/scene_NN.wav. Sentence start and end times go
@@ -107,12 +107,14 @@ def silence(path, seconds):
 
 
 # Free local Kokoro voices per film language (Nova chosen by the team for English).
-LANGUAGE_VOICES = {"en": "af_nova", "es": "ef_dora", "fr": "ff_siwis"}
+LANGUAGE_VOICES = {"en": "af_nova", "es": "ef_dora", "fr": "ff_siwis", "zh": "zf_xiaobei"}
 
 
 def sentences(text):
     # A sentence ends at . ! ? or … before a capital (accented ones too), a digit, a quote, or Spanish ¿ ¡.
-    parts = re.split(r"(?<=[.!?…])\s+(?=[¿¡«\"'“0-9A-ZÀ-ÖØ-Þ])", text.strip())
+    # Chinese ends a sentence at 。！？ (and a closing quote after it) with no space before the next one.
+    text = re.sub(r"([。！？][”」』）]?)(?=\S)", "\\1\n", text.strip())
+    parts = [q for p in text.split("\n") for q in re.split(r"(?<=[.!?…])\s+(?=[¿¡«\"'“0-9A-ZÀ-ÖØ-Þ])", p)]
     return [p.strip() for p in parts if p.strip()]
 
 

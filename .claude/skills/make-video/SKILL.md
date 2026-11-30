@@ -1,7 +1,7 @@
 ---
 name: make-video
 description: Turn a one-line prompt into a narrated, fact-checked ~7-minute cinematic explainer MP4 (a short documentary-style film, not slides) by running the intake, researcher, fact-checker, scriptwriter, storyboard and scene-builder subagents in order, then the voiceover, render and sound scripts. Use when the user asks to make a video from a prompt, or runs /make-video.
-argument-hint: '"<prompt>" [--minutes 7] [--slug name] [--language en|es|fr] [--audience "..."] [--look light|night] [--no-music] [--draft]'
+argument-hint: '"<prompt>" [--minutes 7] [--slug name] [--language en|es|fr|zh] [--audience "..."] [--look light|night] [--no-music] [--draft]'
 ---
 
 # make-video: prompt → cinematic explainer MP4
@@ -22,7 +22,7 @@ Run every command from the repo root. Video tools run through `render/env.sh` (s
 1. The prompt is the text after `/make-video`. If there is none, ask for it and stop.
    - `--minutes N` (default 7): the film's target length. Pass it to the intake agent ("Target length: N minutes") and to every `check_script.py` call (`--minutes N`). A 2-minute film is the quick demo the web app offers.
    - `--slug name`: the web app creates `runs/<name>/` with a `request.json` before starting you; pass the slug to the intake agent so every file lands in that folder.
-   - `--language en|es|fr` (default `en`): the film's language. Pass it to the intake agent ("Language: Spanish") and the scriptwriter and storyboard agents: the brief's scene titles, every word of narration and all on-screen text are written in that language, naturally, not translated word by word. Research and fact-checking stay in English (sources may be in any language); the final check compares the narration with the English facts. Pass `--language <code>` to every `voiceover.py` call: it picks the free local voice for that language.
+   - `--language en|es|fr|zh` (default `en`): the film's language. Pass it to the intake agent ("Language: Spanish") and the scriptwriter and storyboard agents: the brief's scene titles, every word of narration and all on-screen text are written in that language, naturally, not translated word by word. Research and fact-checking stay in English (sources may be in any language); the final check compares the narration with the English facts. Pass `--language <code>` to every `voiceover.py` call (it picks the free local voice for that language) and, for Chinese, `--language zh` to every `check_script.py` call (it counts characters, about 3.6 per second, instead of words).
    - `--audience "..."`: who is watching. Pass it to the intake agent ("Audience: ...") so the brief, script and storyboard write for them. Default: a general audience.
    - `--look light|night`: the art direction's overall brightness. Pass it to the intake agent ("Look: light, a bright daytime palette" or "Look: night, a dark palette"). Default: the intake agent chooses.
    - `--no-music`: pass `--no-music` to every full `render.py` call in step 9 (voice and sound effects only).

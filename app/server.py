@@ -318,7 +318,7 @@ def option_args(req):
     out = ""
     if req.get("audience"):
         out += f' --audience "{req["audience"]}"'
-    if req.get("language") in ("es", "fr"):
+    if req.get("language") in ("es", "fr", "zh"):
         out += f" --language {req['language']}"
     if req.get("look") in ("light", "night"):
         out += f" --look {req['look']}"
@@ -477,7 +477,7 @@ class Handler(BaseHTTPRequestHandler):
                     return self.send_json({"error": "Length must be 2 or 7 minutes."}, 400)
                 audience = str(body.get("audience", "")).strip().replace('"', "'")[:120]
                 look = body.get("look") if body.get("look") in ("light", "night") else None
-                language = body.get("language") if body.get("language") in ("en", "es", "fr") else "en"
+                language = body.get("language") if body.get("language") in ("en", "es", "fr", "zh") else "en"
                 options = {"language": language, "audience": audience or None, "look": look,
                            "music": body.get("music") is not False, "draft": body.get("draft") is True}
                 return self.send_json({"slug": start_run(prompt, minutes, options)})

@@ -92,6 +92,14 @@ def build_film_scene(run, board, board_scene, t, topic, out_dir):
     return t["duration"]
 
 
+def shown(path):
+    """A path for messages: relative to the repo when it is inside it."""
+    try:
+        return path.relative_to(REPO)
+    except ValueError:
+        return path
+
+
 def data_sheet(run, board, timing, final):
     """One frame from every shot that shows a number, tiled into build/data_shots.png, so the
     finished video itself can be checked: is each number complete, readable and uncovered?"""
@@ -204,8 +212,8 @@ def main():
         short = final.with_name("final.too-short.mp4")
         final.replace(short)
         sys.exit(f"LENGTH SHORT: the film is {length:.1f}s, below the {args.min_seconds:.0f}s minimum. "
-                 f"Kept as {short.relative_to(REPO)}; it is not delivered as final.mp4.")
-    print(f"final.mp4: {length:.1f}s, {len(clips)} scenes -> {final.relative_to(REPO)}")
+                 f"Kept as {shown(short)}; it is not delivered as final.mp4.")
+    print(f"final.mp4: {length:.1f}s, {len(clips)} scenes -> {shown(final)}")
     data_sheet(run, board, timing, final)
 
 

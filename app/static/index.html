@@ -182,7 +182,7 @@
       <input type="text" id="audience" maxlength="120" placeholder="A general audience"></div>
     <div class="row2">
       <div><label class="f" for="language">Language</label>
-        <select id="language"><option value="en">English</option><option value="es">Español (Spanish)</option><option value="fr">Français (French)</option></select></div>
+        <select id="language"><option value="en">English</option><option value="es">Español (Spanish)</option><option value="fr">Français (French)</option><option value="zh">中文 (Chinese)</option></select></div>
       <div><label class="f" for="length">Length</label>
         <select id="length"><option value="2">2-minute demo · about 45 min to make</option><option value="7">7-minute film · about 1.5–2 hours</option></select></div>
     </div>
@@ -299,7 +299,7 @@ function renderDetail(d) {
       <small>Step ${now + 1} of 9 · running for ${fmt(d.elapsed_s)} · facts appear on the right as they are found and checked. You can close this page.</small>` :
       stopped ? "This video stopped before it was finished." : "No video for this run."}</div>`;
   const o = d.options || {};
-  const settings = [o.language && o.language !== "en" ? { es: "Spanish", fr: "French" }[o.language] : null, o.audience ? `For ${o.audience}` : null, o.look ? (o.look === "night" ? "Night look" : "Light look") : null,
+  const settings = [o.language && o.language !== "en" ? { es: "Spanish", fr: "French", zh: "Chinese" }[o.language] : null, o.audience ? `For ${o.audience}` : null, o.look ? (o.look === "night" ? "Night look" : "Light look") : null,
     o.music === false ? "No music" : null, o.draft ? "Draft quality" : null].filter(Boolean).join(" · ");
   const res = d.result;
   const steps = d.stages.map((s, i) => `<div class="step ${s.done ? "done" : i === now && d.state === "running" ? "now" : ""}">

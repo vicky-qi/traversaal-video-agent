@@ -6,18 +6,36 @@ Usage: python3 .claude/skills/make-video/check_script.py runs/<topic-slug>/04_sc
        python3 .claude/skills/make-video/check_script.py --example examples/snow-white/04_script.json
 --example skips the scene-count and total-word checks, for short format examples.
 --minutes sets the target film length (default 7): it decides the allowed scene count and total words.
+--language zh counts Chinese characters instead of words (about 3.6 per second instead of 2.4 words).
 Prints every problem found and exits with code 1 if there are any.
 """
 import json
+import re
 import sys
 
 WORDS_PER_SEC = 2.4  # 145 words per minute
+CHARS_PER_SEC = 3.6  # Chinese: characters per second, measured with the local voice (pauses included)
 TOLERANCE = 0.15
 FIELDS = ("id", "title", "act", "narration", "duration_sec", "sources")
-BAD_IN_NARRATION = ("http", "*", "#", "[", "]", "%", "$")
+BAD_IN_NARRATION = ("http", "*", "#", "[", "]", "%", "$", "％", "＄")
+CJK = re.compile(r"[\u3400-\u9fff\uf900-\ufaff]")
+
+LANGUAGE = "en"
+
 
 def words(text):
+    """Words for space-separated languages; characters (Chinese characters, letters and digits) for Chinese."""
+    if LANGUAGE == "zh":
+        return len(CJK.findall(text)) + len(re.findall(r"[A-Za-z0-9]+", text))
     return len(text.split())
+
+
+def unit():
+    return "characters" if LANGUAGE == "zh" else "words"
+
+
+def rate():
+    return CHARS_PER_SEC if LANGUAGE == "zh" else WORDS_PER_SEC
 
 
 def targets(minutes):
@@ -25,7 +43,7 @@ def targets(minutes):
     seconds = minutes * 60
     # One idea per scene, 20-35 seconds each: 12-21 scenes for 7 minutes, 3-6 for 2 minutes.
     scenes = (max(2, int(seconds // 35)), -(-int(seconds) // 20))
-    words = seconds * WORDS_PER_SEC
+    words = seconds * rate()
     return scenes, (round(words * 0.9), round(words * 1.1))
 
 
@@ -69,9 +87,9 @@ def check(path, example=False, minutes=7):
         if not isinstance(duration, int) or not 20 <= duration <= 35:
             problems.append(f"Scene {n}: duration_sec must be a whole number from 20 to 35 (one idea per scene)")
         else:
-            target = duration * WORDS_PER_SEC
+            target = duration * rate()
             if abs(words(narration) / target - 1) > TOLERANCE:
-                problems.append(f"Scene {n}: {words(narration)} words; target is about {target:.0f} for {duration}s")
+                problems.append(f"Scene {n}: {words(narration)} {unit()}; target is about {target:.0f} for {duration}s")
 
         sources = scene.get("sources", [])
         if not isinstance(sources, list) or not all(isinstance(s, str) and s.startswith("http") for s in sources):
@@ -80,7 +98,7 @@ def check(path, example=False, minutes=7):
     if script.get("total_words") != total:
         problems.append(f"total_words says {script.get('total_words')}, real count is {total}")
     if not example and not wlo <= total <= whi:
-        problems.append(f"Total narration is {total} words; needs {wlo}-{whi} for a {minutes}-minute film")
+        problems.append(f"Total narration is {total} {unit()}; needs {wlo}-{whi} for a {minutes}-minute film")
     return problems
 
 
@@ -89,6 +107,10 @@ if __name__ == "__main__":
     example = "--example" in args
     args = [a for a in args if a != "--example"]
     minutes = 7.0
+    if "--language" in args:
+        i = args.index("--language")
+        LANGUAGE = args[i + 1]
+        del args[i:i + 2]
     if "--minutes" in args:
         i = args.index("--minutes")
         minutes = float(args[i + 1])

@@ -49,6 +49,8 @@ When asked for a revision, start from the version named (for example `04_script.
 
 If the orchestrator gives a film language other than English (for example "Language: Spanish"), write every word the viewer hears or sees in that language: natural, spoken style, not a word-for-word translation. Numbers keep their exact verified values; units and names are said the way that language says them. Facts, IDs and sources stay as they are in `03_checked.md`.
 
+For **Chinese** (Simplified), length is counted in characters, not words: about 3.6 characters per second of `duration_sec` (a 30-second scene is about 108 characters, a 7-minute film about 1,500), and `total_words` holds the character count. End sentences with 。！？ and write numbers the way they are read aloud ("二零零八年", "百分之八十五").
+
 ## Commands
 
 Run one command per Bash call, from the repo root, with relative paths exactly as written above (for example `python3 .claude/skills/make-video/check_script.py runs/<slug>/04_script.json`). No `cd`, `&&`, `;`, pipes or inline scripts: runs from the web app refuse anything outside the allowlist in `.claude/settings.json`. Create and change files with the Write and Edit tools.
