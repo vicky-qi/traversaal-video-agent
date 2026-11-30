@@ -45,6 +45,10 @@ When asked for a revision, start from the version named (for example `04_script.
 - [ ] Every number, name and quote traces to a verified fact in `03_checked.md`, worded within its WARN notes, with its URL in that scene's `sources`.
 - [ ] No symbols, abbreviations or URLs in any narration.
 
+## Language
+
+If the orchestrator gives a film language other than English (for example "Language: Spanish"), write every word the viewer hears or sees in that language: natural, spoken style, not a word-for-word translation. Numbers keep their exact verified values; units and names are said the way that language says them. Facts, IDs and sources stay as they are in `03_checked.md`.
+
 ## Commands
 
 Run one command per Bash call, from the repo root, with relative paths exactly as written above (for example `python3 .claude/skills/make-video/check_script.py runs/<slug>/04_script.json`). No `cd`, `&&`, `;`, pipes or inline scripts: runs from the web app refuse anything outside the allowlist in `.claude/settings.json`. Create and change files with the Write and Edit tools.

@@ -56,7 +56,7 @@
   textarea, input[type=text], select { width: 100%; background: var(--panel); color: var(--fg); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font: 13.5px/1.5 var(--font); }
   textarea:focus, input[type=text]:focus, select:focus { border-color: var(--navy); outline: none; box-shadow: 0 0 0 3px var(--navy-soft); }
   textarea { resize: vertical; }
-  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 18px; }
+  .row2 { display: grid; grid-template-columns: 1fr 1.6fr; gap: 14px; margin-top: 14px; }
   @media (max-width: 560px) { .row2 { grid-template-columns: 1fr; } }
   label.f { display: block; font-size: 12px; font-weight: 600; margin-bottom: 6px; }
   .hint { color: var(--muted); font-size: 12px; margin-top: 6px; display: flex; justify-content: space-between; gap: 8px; }
@@ -178,9 +178,11 @@
     <textarea id="prompt" class="ask" maxlength="400" placeholder="Why does opening a second checkout counter cut waiting time?"></textarea>
     <div class="hint"><span>A specific question makes a better story.</span><span id="count">0/400</span></div>
     <div class="chips" id="chips"></div>
+    <div style="margin-top:18px"><label class="f" for="audience">Who's watching?</label>
+      <input type="text" id="audience" maxlength="120" placeholder="A general audience"></div>
     <div class="row2">
-      <div><label class="f" for="audience">Who's watching?</label>
-        <input type="text" id="audience" maxlength="120" placeholder="A general audience"></div>
+      <div><label class="f" for="language">Language</label>
+        <select id="language"><option value="en">English</option><option value="es">Español (Spanish)</option><option value="fr">Français (French)</option></select></div>
       <div><label class="f" for="length">Length</label>
         <select id="length"><option value="2">2-minute demo · about 45 min to make</option><option value="7">7-minute film · about 1.5–2 hours</option></select></div>
     </div>
@@ -254,7 +256,7 @@ function showNew() {
   $("#go").disabled = !setupOk;
   $("#go").onclick = async () => {
     const body = { prompt: $("#prompt").value.trim(), minutes: Number($("#length").value), audience: $("#audience").value.trim(),
-                   look: look === "auto" ? null : look, music: $("#music").checked, draft: $("#draft").checked };
+                   look: look === "auto" ? null : look, language: $("#language").value, music: $("#music").checked, draft: $("#draft").checked };
     $("#msg").textContent = ""; $("#go").disabled = true;
     try {
       const { slug } = await api("/api/runs", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
@@ -297,7 +299,7 @@ function renderDetail(d) {
       <small>Step ${now + 1} of 9 · running for ${fmt(d.elapsed_s)} · facts appear on the right as they are found and checked. You can close this page.</small>` :
       stopped ? "This video stopped before it was finished." : "No video for this run."}</div>`;
   const o = d.options || {};
-  const settings = [o.audience ? `For ${o.audience}` : null, o.look ? (o.look === "night" ? "Night look" : "Light look") : null,
+  const settings = [o.language && o.language !== "en" ? { es: "Spanish", fr: "French" }[o.language] : null, o.audience ? `For ${o.audience}` : null, o.look ? (o.look === "night" ? "Night look" : "Light look") : null,
     o.music === false ? "No music" : null, o.draft ? "Draft quality" : null].filter(Boolean).join(" · ");
   const res = d.result;
   const steps = d.stages.map((s, i) => `<div class="step ${s.done ? "done" : i === now && d.state === "running" ? "now" : ""}">

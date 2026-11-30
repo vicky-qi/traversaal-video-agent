@@ -1,7 +1,7 @@
 """Voiceover stage: turn runs/<slug>/04_script.json into one audio file per scene.
 
 Usage (from the repo root):
-    render/env.sh python render/voiceover.py runs/<slug> [--engine auto|kokoro|google] [--voice af_nova] [--speed 0.95] [--min-seconds 420]
+    render/env.sh python render/voiceover.py runs/<slug> [--engine auto|kokoro|google] [--language en|es|fr] [--voice af_nova] [--speed 0.95] [--min-seconds 420]
 
 For each scene it speaks the narration one sentence at a time, measures each sentence, and joins them
 with short pauses into runs/<slug>/audio/scene_NN.wav. Sentence start and end times go
@@ -106,8 +106,13 @@ def silence(path, seconds):
                     "-t", f"{seconds:.3f}", str(path)], check=True)
 
 
+# Free local Kokoro voices per film language (Nova chosen by the team for English).
+LANGUAGE_VOICES = {"en": "af_nova", "es": "ef_dora", "fr": "ff_siwis"}
+
+
 def sentences(text):
-    parts = re.split(r"(?<=[.!?])\s+(?=[A-Z0-9\"'“])", text.strip())
+    # A sentence ends at . ! ? or … before a capital (accented ones too), a digit, a quote, or Spanish ¿ ¡.
+    parts = re.split(r"(?<=[.!?…])\s+(?=[¿¡«\"'“0-9A-ZÀ-ÖØ-Þ])", text.strip())
     return [p.strip() for p in parts if p.strip()]
 
 
@@ -116,10 +121,12 @@ def main():
     ap.add_argument("run_dir")
     ap.add_argument("--engine", choices=["auto", "kokoro", "google"], default="auto",
                     help="auto: google when VOICE_ENGINE=google in .env, else kokoro")
-    ap.add_argument("--voice", default="af_nova", help="Kokoro voice (Nova, chosen by the team on Nov 27)")
+    ap.add_argument("--language", choices=sorted(LANGUAGE_VOICES), default="en", help="film language: picks the Kokoro voice")
+    ap.add_argument("--voice", default=None, help="Kokoro voice (default: Nova for English, Dora for Spanish, Siwis for French)")
     ap.add_argument("--speed", type=float, default=0.95)
     ap.add_argument("--min-seconds", type=float, default=0, help="hard minimum for the whole film")
     args = ap.parse_args()
+    args.voice = args.voice or LANGUAGE_VOICES[args.language]
 
     run = Path(args.run_dir).resolve()
     script = json.loads((run / "04_script.json").read_text())

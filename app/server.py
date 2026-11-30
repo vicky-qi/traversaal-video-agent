@@ -235,7 +235,7 @@ def run_info(slug, full=False):
     if full:
         timing = (read_json(run / "audio" / "timing.json", {}) or {}).get("scenes") or {}
         info.update({"feed": feed, "result": result, "elapsed_s": round(time.time() - info["created"]) if running else None,
-                     "options": {k: req.get(k) for k in ("audience", "look", "music", "draft")},
+                     "options": {k: req.get(k) for k in ("language", "audience", "look", "music", "draft")},
                      "video_s": round(sum(s.get("duration", 0) for s in timing.values()), 1) if timing else None,
                      "video_mb": round((run / "final.mp4").stat().st_size / 1e6, 1) if finished else None,
                      "subtitles": f"/files/{slug}/audio/subtitles.srt" if (run / "audio" / "subtitles.srt").exists() else None})
@@ -318,6 +318,8 @@ def option_args(req):
     out = ""
     if req.get("audience"):
         out += f' --audience "{req["audience"]}"'
+    if req.get("language") in ("es", "fr"):
+        out += f" --language {req['language']}"
     if req.get("look") in ("light", "night"):
         out += f" --look {req['look']}"
     if req.get("music") is False:
@@ -475,7 +477,8 @@ class Handler(BaseHTTPRequestHandler):
                     return self.send_json({"error": "Length must be 2 or 7 minutes."}, 400)
                 audience = str(body.get("audience", "")).strip().replace('"', "'")[:120]
                 look = body.get("look") if body.get("look") in ("light", "night") else None
-                options = {"audience": audience or None, "look": look,
+                language = body.get("language") if body.get("language") in ("en", "es", "fr") else "en"
+                options = {"language": language, "audience": audience or None, "look": look,
                            "music": body.get("music") is not False, "draft": body.get("draft") is True}
                 return self.send_json({"slug": start_run(prompt, minutes, options)})
             m = re.fullmatch(r"/api/runs/([A-Za-z0-9._-]+)/cancel", path)

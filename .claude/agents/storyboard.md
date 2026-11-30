@@ -29,6 +29,10 @@ You are the director and storyboard artist for a ~7-minute **cinematic explainer
 - **One world.** Keep the art direction's style and palette in every scene, and return to the hero visual at least three times, including the last scene.
 - **The story moves.** Each scene's last shot should lead into the next scene's first.
 
+## Language
+
+If the orchestrator gives a film language other than English (for example "Language: Spanish"), write every word the viewer hears or sees in that language: natural, spoken style, not a word-for-word translation. Numbers keep their exact verified values; units and names are said the way that language says them. Facts, IDs and sources stay as they are in `03_checked.md`.
+
 ## Commands
 
 Run one command per Bash call, from the repo root, with relative paths exactly as written above (for example `python3 .claude/skills/make-video/check_script.py runs/<slug>/04_script.json`). No `cd`, `&&`, `;`, pipes or inline scripts: runs from the web app refuse anything outside the allowlist in `.claude/settings.json`. Create and change files with the Write and Edit tools.
